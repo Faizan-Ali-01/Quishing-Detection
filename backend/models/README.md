@@ -23,6 +23,8 @@ torch.save(model.state_dict(), "model.pt")
 torch.jit.script(model.eval()).save("model.pt")
 ```
 
+Prefer the state_dict. On Python 3.14, PyTorch warns that TorchScript is deprecated and may break.
+
 A whole pickled model (`torch.save(model, ...)`) is **refused on purpose**, because loading it can run arbitrary code.
 
 Things in `config.json -> qr` that must match training:
