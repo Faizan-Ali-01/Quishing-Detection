@@ -3,7 +3,8 @@
 Implemented by `backend/app/main.py` and consumed by `frontend/src/api/client.ts`. If you change one, change the other and this file.
 
 Base path: `/api`. The backend is **stateless**: it stores no inputs, no results, and no history. Uploaded images are
-held in memory for the duration of the request and never written to disk.
+used only while the request is handled and are never kept (uploads over 1 MB may be spooled to a temporary file that is
+deleted when the request ends).
 
 ## GET /api/health
 
