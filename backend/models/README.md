@@ -1,0 +1,57 @@
+# Where the trained models go
+
+The backend loads both models from this folder when it starts. No code changes are needed.
+
+```
+models/
+  config.json     settings that must match how each model was trained (edit this, not the code)
+  qr/
+    model.pt      the QR image model (MobileNetV3-Small)
+  url/
+    config.json, model.safetensors (or pytorch_model.bin), tokenizer files...   the URL model (URLBERT-Tiny)
+```
+
+## QR image model: `qr/model.pt`
+
+Either of these works:
+
+```python
+# 1. weights only (simplest). The backend builds torchvision's mobilenet_v3_small(num_classes=2) and loads them.
+torch.save(model.state_dict(), "model.pt")
+
+# 2. TorchScript
+torch.jit.script(model.eval()).save("model.pt")
+```
+
+A whole pickled model (`torch.save(model, ...)`) is **refused on purpose**, because loading it can run arbitrary code.
+
+Things in `config.json -> qr` that must match training:
+
+| key | meaning |
+|---|---|
+| `image_size` | the size images were resized to (default 224) |
+| `mean`, `std` | normalization values (default: ImageNet) |
+| `num_outputs` | `2` = two logits (benign, malicious); `1` = one logit for "malicious" |
+| `malicious_index` | which of the two outputs means malicious (default 1) |
+| `threshold` | probability of malicious at or above which the verdict is "malicious" |
+
+If your model head was changed differently from a plain `Linear(1024, num_outputs)`, use TorchScript.
+
+## URL model: the `url/` folder
+
+Save the fine-tuned model **and** its tokenizer into this folder:
+
+```python
+model.save_pretrained("backend/models/url")
+tokenizer.save_pretrained("backend/models/url")
+```
+
+Settings in `config.json -> url`: `max_length`, `malicious_index`, `threshold`, and `lowercase`
+(set it to `true` only if the training data was lowercased). The model is loaded from disk only; the backend never downloads anything.
+
+## Check that it worked
+
+Start the backend and open `http://127.0.0.1:8000/api/health`. Each model shows `"loaded": true`, or a `problem` that says what to fix.
+The website shows the same status in its footer.
+
+Model files are git-ignored (they are large). Share them with the team outside git.
