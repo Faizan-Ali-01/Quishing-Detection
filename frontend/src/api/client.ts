@@ -52,6 +52,10 @@ async function post(path: string, body: BodyInit, headers: HeadersInit, signal: 
 
   if (!res.ok) {
     const err = isRecord(payload) && isRecord(payload.error) ? payload.error : null
+    // A gateway error with none of our JSON means the backend is down (a proxy answered in its place).
+    if (!err && (res.status === 502 || res.status === 503 || res.status === 504)) {
+      throw new ApiError('NETWORK', 'Could not reach the server. Check that the backend is running.')
+    }
     const code = KNOWN_CODES.find((c) => c === err?.code) ?? (res.status === 503 ? 'MODEL_UNAVAILABLE' : 'INTERNAL')
     const message = typeof err?.message === 'string' ? err.message : `The server returned an error (${res.status}).`
     throw new ApiError(code, message)
