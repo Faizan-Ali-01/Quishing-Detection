@@ -1,0 +1,7 @@
+# Web API (small; enough to start the server and run the API tests)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+opencv-python-headless>=4.9
+pillow>=10.3
+numpy>=1.26
