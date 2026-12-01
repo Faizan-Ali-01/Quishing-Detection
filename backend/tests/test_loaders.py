@@ -67,11 +67,14 @@ def test_qr_refuses_a_pickled_full_model(tmp_path):
 
 
 def test_qr_malicious_index_flips_the_verdict(tmp_path):
-    torch.manual_seed(0)
-    torch.save(mobilenet_v3_small(weights=None, num_classes=2).state_dict(), tmp_path / "model.pt")
+    # A random model gives ~0.5 for both classes, which cannot show a flip. Bias the head so class 1 clearly wins.
+    model = mobilenet_v3_small(weights=None, num_classes=2)
+    with torch.no_grad():
+        model.classifier[3].bias.copy_(torch.tensor([0.0, 4.0]))
+    torch.save(model.state_dict(), tmp_path / "model.pt")
     a = TorchQrModel(tmp_path, QrModelSettings(malicious_index=1)).predict(IMG)
     b = TorchQrModel(tmp_path, QrModelSettings(malicious_index=0)).predict(IMG)
-    assert a.prediction != b.prediction  # the two classes are complementary
+    assert (a.prediction, b.prediction) == ("malicious", "benign")
 
 
 # ---------- URL model ----------
