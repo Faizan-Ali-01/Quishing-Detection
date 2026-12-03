@@ -1,6 +1,6 @@
 # Quishing Detection
 
-A student cybersecurity project exploring deep-learning-based detection of **quishing** (QR-code phishing) and phishing URLs. The intended system combines QR-image analysis with URL-text analysis through a web application.
+A cybersecurity project exploring deep-learning-based detection of **quishing** (QR-code phishing) and phishing URLs. The intended system combines QR-image analysis with URL-text analysis through a web application.
 
 ## Project components
 
