@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific generated data and ML experiment artifacts
+.env.*
+!.env.example
+!.env.mock
+!.env.mock
+/data/
+/datasets/
+/training_outputs/
+/runs/
+/wandb/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.tmp
+*.bak
+
+# Local tooling
+.vscode/
+.idea/
+node_modules/
+dist/
+coverage/
+
+
+#Ignore vscode AI rules
+.github\instructions\codacy.instructions.md

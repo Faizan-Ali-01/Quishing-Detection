@@ -1,10 +1,24 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.coverage
+htmlcov/
 
-# Trained model files are large and may be private. Share them outside git (or with Git LFS if the team agrees).
-# Keep the folders and the config file.
+# Keep model directories, configuration and the portable URLBERT inference package.
+# The QR model is not included in the current project archive.
 models/qr/*
-models/url/*
 !models/qr/.gitkeep
-!models/url/.gitkeep
+
+# Ignore URL training checkpoints and temporary exports, but track the deployment package.
+models/url/*
+!models/url/
+!models/url/urlbert_model.onnx
+!models/url/model_info.json
+!models/url/README.md
+!models/url/tokenizer/
+models/url/tokenizer/*
+!models/url/tokenizer/tokenizer.json
+!models/url/tokenizer/tokenizer_config.json
+
+logs/
+*.log

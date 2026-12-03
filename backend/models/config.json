@@ -11,8 +11,8 @@
   },
   "url": {
     "name": "urlbert-tiny-v6",
-    "max_length": 128,
-    "malicious_index": 1,
+    "max_length": 64,
+    "malicious_index": 0,
     "threshold": 0.5,
     "lowercase": false
   }

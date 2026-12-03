@@ -31,8 +31,8 @@ class QrModelSettings:
 @dataclass(frozen=True)
 class UrlModelSettings:
     name: str = "urlbert-tiny-v6"
-    max_length: int = 128
-    malicious_index: int = 1
+    max_length: int = 64
+    malicious_index: int = 0
     threshold: float = 0.5
     lowercase: bool = False  # set true only if the model was trained on lowercased URLs
 

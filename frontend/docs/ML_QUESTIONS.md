@@ -1,37 +1,27 @@
-# Settings the model owners must confirm
+# Model settings to confirm
 
-The backend loads the models without code changes, but it assumes the settings below. Each one has to match how the model was
-trained, or predictions will be wrong without any error. Confirm each row, then edit `backend/models/config.json` if it differs.
-How to save the files: [../../backend/models/README.md](../../backend/models/README.md).
+The backend configuration must match each model's actual training and export settings. A wrong class index or preprocessing setting can reverse or degrade predictions without causing a runtime error.
 
-## Both models
+## URL model: URLBERT-Tiny v6
 
-| Assumption (default) | Confirmed? / actual value |
+The supplied ONNX package metadata specifies:
+
+| Setting | Current URLBERT value |
 |---|---|
-| Output index 1 means "malicious", index 0 "benign" (`malicious_index`) | |
-| Decision threshold 0.5 on the probability of malicious (`threshold`) | |
-| CPU inference is acceptable. How long does one prediction take? | |
-| Versions used for training (Python, PyTorch, `transformers`) | |
+| Class 0 | Phishing |
+| Class 1 | Legitimate |
+| Phishing probability index | 0 |
+| Maximum sequence length | 64 |
+| Decision threshold | 0.5 |
+| Runtime format | ONNX |
+| Tokenizer | Matching `tokenizer/tokenizer.json` |
 
-## QR image model (MobileNetV3-Small)
+The backend reads the URL as text and does not fetch it. Do not change the tokenizer independently of the ONNX model.
 
-| Assumption (default) | Confirmed? / actual value |
-|---|---|
-| Saved as a state_dict or TorchScript at `qr/model.pt` (not a pickled full model) | |
-| torchvision `mobilenet_v3_small` with the last layer replaced by `Linear(1024, 2)` | |
-| Input resized to 224x224, RGB, ImageNet mean/std (`image_size`, `mean`, `std`) | |
-| Two logits, softmax (`num_outputs` 2). Use 1 if it is a single sigmoid logit | |
+## QR model: MobileNetV3-Small
 
-## URL model (URLBERT-Tiny v6)
+The QR class mapping and preprocessing must be confirmed from the QR model's own training code and checkpoint. Do not assume its malicious class index is the same as URLBERT's. Confirm the image size, RGB conversion, normalization mean/std, output count, and malicious class index before adding the trained model.
 
-| Assumption (default) | Confirmed? / actual value |
-|---|---|
-| Saved with `save_pretrained` for both model and tokenizer, into `url/` | |
-| `AutoModelForSequenceClassification` with 2 labels | |
-| Max length 128 (`max_length`) | |
-| URLs were not lowercased or otherwise cleaned before training (`lowercase`) | |
+## System pipeline
 
-## Decisions for the team
-
-- Is a score near the threshold ever reported as "inconclusive"? That needs a threshold tuned on validation data. The site shows only benign / malicious.
-- QR decoding happens in the backend (OpenCV). The URL model then runs on the decoded link. The QR-image model owner should agree this is the intended pipeline.
+For a QR image containing a web URL, the backend first processes the QR image with the QR model and decodes its contents. If the decoded content is a web URL, it also sends that URL string to URLBERT. A QR code containing non-URL text is not passed to the URL model.

@@ -1,59 +1,53 @@
 # Quishing Detection backend
 
-FastAPI service that runs the two models behind the website. It is **stateless**: it keeps no images, URLs or
-results, does not log what you submit, and never opens a submitted URL (the URL model reads the text only).
+FastAPI service for URL-text and QR-image analysis. The service is stateless: it does not retain submitted URLs, images, or results, and it does not visit submitted URLs.
 
-## Set up (once)
+## Requirements
 
-Requires Python 3.10+.
+Python 3.10 or newer. From this directory, create and activate a virtual environment, then install:
 
-```powershell
-cd backend
+```bash
 python -m venv .venv
-.venv\Scripts\activate
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements-dev.txt
-# CPU-only PyTorch is much smaller than the default build:
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements-ml.txt
 ```
 
-## Add your models
+`requirements-ml.txt` installs PyTorch/torchvision for the QR predictor and ONNX Runtime/tokenizers for URLBERT inference. On CPU-only Windows/Linux machines, use the official PyTorch CPU installation instructions if the default PyTorch wheel is unsuitable.
 
-Follow [models/README.md](models/README.md): put the QR model at `models/qr/model.pt` and the saved URL model folder in `models/url/`.
+## Model files
+
+Follow [models/README.md](models/README.md). The URLBERT ONNX package is expected in `models/url/`; keep its ONNX graph, metadata, and tokenizer together. The QR model is expected at `models/qr/model.pt` when the trained artifact is available.
 
 ## Run
 
-```powershell
-uvicorn app.main:app --port 8000
+```bash
+uvicorn app.main:app --reload --port 8000
 ```
 
-Then check <http://127.0.0.1:8000/api/health> and run the website with `npm run dev` in `../frontend`.
-Interactive API docs: <http://127.0.0.1:8000/api/docs>.
+- Health: <http://127.0.0.1:8000/api/health>
+- Interactive API documentation: <http://127.0.0.1:8000/api/docs>
 
-If a model file is missing, the server still starts. The affected endpoint answers `503 MODEL_UNAVAILABLE` with a message
-saying what is missing, and the website shows it.
+The server can start when a model is unavailable. The affected endpoint returns `503 MODEL_UNAVAILABLE`, and the health endpoint reports the loading problem.
 
 ## Endpoints
 
-See [../frontend/docs/API_CONTRACT.md](../frontend/docs/API_CONTRACT.md). In short:
+See [../frontend/docs/API_CONTRACT.md](../frontend/docs/API_CONTRACT.md).
 
-- `GET /api/health`: which models are loaded
-- `POST /api/analyze/url` with `{"url": "..."}`
-- `POST /api/analyze/qr` with an `image` file field. The server decodes the QR code (OpenCV), runs the QR image model on the picture,
-  and runs the URL model on the decoded link if it is a web link.
+- `GET /api/health`: reports whether each model loaded.
+- `POST /api/analyze/url`: accepts a URL string and analyzes its text.
+- `POST /api/analyze/qr`: accepts a QR image, attempts to decode it, and runs the QR-image predictor. If the decoded content is a web URL, it also runs URLBERT on that URL string.
 
 ## Tests
 
-```powershell
+```bash
 pytest
 ```
 
-`tests/test_api.py` checks the web layer with stand-in models. `tests/test_loaders.py` builds tiny random models in a temp folder
-to prove the loading code works; it is skipped if PyTorch is not installed. **Neither says anything about your real models' accuracy.**
+API tests use stand-in predictors to verify validation and response contracts. Loader tests verify supported model formats when their runtime dependencies are installed. Neither test group establishes model accuracy or validates the complete real-world threat-detection performance.
 
-## Settings
+## Configuration
 
-| Environment variable | Meaning |
-|---|---|
-| `QD_MODELS_DIR` | folder containing `qr/`, `url/` and `config.json` (default: `backend/models`) |
-| `QD_CORS_ORIGINS` | comma-separated origins allowed to call the API from a browser. Not needed in development (Vite proxies `/api`) |
+`models/config.json` contains model-specific settings. `QD_MODELS_DIR` can point to another directory containing `config.json`, `qr/`, and `url/`. `QD_CORS_ORIGINS` accepts a comma-separated list of allowed browser origins; the local Vite proxy normally avoids needing a separate CORS setting during development.
