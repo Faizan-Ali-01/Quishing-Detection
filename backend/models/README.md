@@ -39,6 +39,26 @@ Things in `config.json -> qr` that must match training:
 
 If your model head was changed differently from a plain `Linear(1024, num_outputs)`, use TorchScript.
 
+### Training provenance
+
+- Dataset: Kaggle `samahsadiq/benign-and-malicious-qr-codes`; labels come from the folder names.
+- Exact duplicate files were removed by SHA-256 before a stratified 70/15/15 split with seed 42.
+- Evaluation preprocessing: `Resize((224, 224))`, `ToTensor`, then ImageNet normalization.
+- Fine-tuning used two stages: classifier head only, then the head and feature blocks 10-12.
+- Class mapping: `0` = Benign, `1` = Malicious.
+- The included `model.pt` is a PyTorch `state_dict`, saved with `torch.save(model.state_dict(), ...)`; it is not a pickled model.
+- Test metrics: **TBD - see notebook section 13**.
+
+### Limitations
+
+Labels come from folder names. Exact-duplicate removal does not remove near-duplicates or repeated QR payloads, so reported scores may be optimistic. Evaluate on independent, current data before claiming real-world effectiveness.
+
+Verify the included model from `backend/` after installing the development and ML requirements:
+
+```powershell
+.venv\Scripts\python scripts\verify_qr_model.py
+```
+
 ## URL model: the `url/` folder
 
 Save the fine-tuned model **and** its tokenizer into this folder:
@@ -56,4 +76,4 @@ Settings in `config.json -> url`: `max_length`, `malicious_index`, `threshold`, 
 Start the backend and open `http://127.0.0.1:8000/api/health`. Each model shows `"loaded": true`, or a `problem` that says what to fix.
 The website shows the same status in its footer.
 
-Model files are git-ignored (they are large). Share them with the team outside git.
+The QR model weights and metadata are tracked in git. Other files under `models/qr/` and all files under `models/url/` remain git-ignored.
