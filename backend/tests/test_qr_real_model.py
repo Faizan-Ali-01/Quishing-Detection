@@ -9,7 +9,7 @@ qrcode = pytest.importorskip("qrcode")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.config import Settings, load_settings  # noqa: E402
+from app.config import load_settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.predictors.qr_model import TorchQrModel  # noqa: E402
 
@@ -51,8 +51,10 @@ def test_qr_config_matches_model_metadata():
 
 
 def test_health_reports_real_qr_model_as_loaded():
-    with TestClient(create_app(Settings(models_dir=MODEL_DIR))) as client:
+    with TestClient(create_app(load_settings())) as client:
         body = client.get("/api/health").json()
 
     assert body["qr"]["loaded"] is True
     assert body["qr"]["problem"] is None
+    assert body["url"]["loaded"] is True
+    assert body["url"]["problem"] is None

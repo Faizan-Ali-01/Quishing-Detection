@@ -30,11 +30,12 @@ class QrModelSettings:
 
 @dataclass(frozen=True)
 class UrlModelSettings:
-    name: str = "urlbert-tiny-v6"
-    max_length: int = 128
+    name: str = "urlbert-tiny-v6-phishbd-2026"
+    max_length: int = 256
     malicious_index: int = 1
     threshold: float = 0.5
     lowercase: bool = False  # set true only if the model was trained on lowercased URLs
+    head_directory: str = "heads/phishbd_2026"
 
 
 @dataclass(frozen=True)

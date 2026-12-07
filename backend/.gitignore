@@ -8,3 +8,14 @@ models/url/*
 !models/qr/model.pt
 !models/qr/model_metadata.json
 !models/url/.gitkeep
+!models/url/heads/
+models/url/heads/*
+!models/url/heads/phishbd_2026/
+models/url/heads/phishbd_2026/*
+!models/url/heads/phishbd_2026/config.json
+!models/url/heads/phishbd_2026/model.safetensors
+!models/url/heads/phishbd_2026/training_meta.json
+!models/url/config.json
+!models/url/model.safetensors
+!models/url/tokenizer.json
+!models/url/tokenizer_config.json

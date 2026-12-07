@@ -97,7 +97,7 @@ def test_url_missing_folder_is_a_clear_error(tmp_path):
 
 def test_url_loads_a_saved_model_and_predicts(tmp_path):
     make_tiny_url_model(tmp_path)
-    m = TransformersUrlModel(tmp_path, UrlModelSettings())
+    m = TransformersUrlModel(tmp_path, UrlModelSettings(name="urlbert-tiny-v6", head_directory=""))
     v = m.predict("https://example.com/" + "a" * 5000)  # very long input is truncated, not an error
     assert v.prediction in ("benign", "malicious") and 0.0 <= v.confidence <= 1.0
     assert v.model == "urlbert-tiny-v6"
@@ -111,7 +111,9 @@ def test_app_loads_models_from_the_folder_and_serves_them(tmp_path):
     (tmp_path / "url").mkdir()
     torch.save(mobilenet_v3_small(weights=None, num_classes=2).state_dict(), tmp_path / "qr" / "model.pt")
     make_tiny_url_model(tmp_path / "url")
-    (tmp_path / "config.json").write_text(json.dumps({"url": {"name": "my-url-model"}}), encoding="utf-8")
+    (tmp_path / "config.json").write_text(
+        json.dumps({"url": {"name": "my-url-model", "head_directory": ""}}), encoding="utf-8"
+    )
 
     from app.config import load_settings
     import os
