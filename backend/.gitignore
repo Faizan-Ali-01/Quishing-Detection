@@ -2,9 +2,9 @@
 __pycache__/
 .pytest_cache/
 
-# Trained model files are large and may be private. Share them outside git (or with Git LFS if the team agrees).
-# Keep the folders and the config file.
 models/qr/*
 models/url/*
 !models/qr/.gitkeep
+!models/qr/model.pt
+!models/qr/model_metadata.json
 !models/url/.gitkeep
