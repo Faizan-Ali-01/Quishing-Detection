@@ -30,7 +30,7 @@ Request: `Content-Type: application/json`
 Response `200`:
 
 ```json
-{ "prediction": "benign", "confidence": 0.97, "model": "urlbert-tiny-v6" }
+{ "prediction": "benign", "confidence": 0.97, "model": "urlbert-tiny-v6-phishbd-2026" }
 ```
 
 - `prediction`: `"benign"` or `"malicious"`.
@@ -47,7 +47,7 @@ Response `200`:
 {
   "qr":  { "prediction": "malicious", "confidence": 0.91, "model": "mobilenetv3-small" },
   "decoded_url": "https://example.com/pay",
-  "url": { "prediction": "malicious", "confidence": 0.88, "model": "urlbert-tiny-v6" }
+  "url": { "prediction": "malicious", "confidence": 0.88, "model": "urlbert-tiny-v6-phishbd-2026" }
 }
 ```
 

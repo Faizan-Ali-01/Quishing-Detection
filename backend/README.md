@@ -19,7 +19,7 @@ pip install -r requirements-ml.txt
 
 ## Add your models
 
-Follow [models/README.md](models/README.md): put the QR model at `models/qr/model.pt` and the saved URL model folder in `models/url/`.
+Follow [models/README.md](models/README.md) for QR and URL model details. The QR model and URLBERT-Tiny v6 files are included.
 
 ## Run
 

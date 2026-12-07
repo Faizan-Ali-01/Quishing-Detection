@@ -7,7 +7,7 @@ export type Verdict = {
   prediction: Prediction
   /** Model output score, 0..1. Not a calibrated probability. */
   confidence: number
-  /** Which model produced this, e.g. "urlbert-tiny-v6". */
+  /** Which model produced this, e.g. "urlbert-tiny-v6-phishbd-2026". */
   model: string
 }
 

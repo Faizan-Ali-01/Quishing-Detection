@@ -8,7 +8,7 @@ models/
   qr/
     model.pt      the QR image model (MobileNetV3-Small)
   url/
-    config.json, model.safetensors (or pytorch_model.bin), tokenizer files...   the URL model (URLBERT-Tiny)
+    config.json, model.safetensors, tokenizer files, heads/phishbd_2026/   URLBERT-Tiny v6
 ```
 
 ## QR image model: `qr/model.pt`
@@ -59,21 +59,28 @@ Verify the included model from `backend/` after installing the development and M
 .venv\Scripts\python scripts\verify_qr_model.py
 ```
 
-## URL model: the `url/` folder
+## URL model: URLBERT-Tiny v6
 
-Save the fine-tuned model **and** its tokenizer into this folder:
+The included URL classifier uses the `phishbd_2026` head from
+[CrabInHoney/urlbert-tiny-v6](https://huggingface.co/CrabInHoney/urlbert-tiny-v6), pinned to revision
+`020744435b3be870dabb2bba0b41237bea69b84b` (Apache-2.0). The upstream model card reports 97.27% accuracy for
+this head on its dataset and ranks the v6 encoder first in its site-aware benchmark (AUROC 0.9928, F1 0.9302).
+These are upstream-reported metrics, not independent evaluation of this application.
 
-```python
-model.save_pretrained("backend/models/url")
-tokenizer.save_pretrained("backend/models/url")
-```
+The head labels are `0 = legitimate` and `1 = phishing`; `malicious_index` must therefore be `1`. The model uses up
+to 256 tokens and does not lowercase URL text. The backend loads the local encoder and tokenizer with
+`local_files_only=True`, and loads the head's safetensors into a local implementation; it does not execute
+Hugging Face `trust_remote_code` code or download files at runtime.
 
-Settings in `config.json -> url`: `max_length`, `malicious_index`, `threshold`, and `lowercase`
-(set it to `true` only if the training data was lowercased). The model is loaded from disk only; the backend never downloads anything.
+The encoder config's BOS/EOS token IDs are aligned locally to the tokenizer's CLS/SEP IDs (`1` and `2`); the
+upstream config's original IDs were outside its 8,193-token vocabulary.
+
+The reported scores depend on the upstream datasets and do not guarantee current real-world detection. Re-evaluate
+on independent, current URLs before making effectiveness claims.
 
 ## Check that it worked
 
 Start the backend and open `http://127.0.0.1:8000/api/health`. Each model shows `"loaded": true`, or a `problem` that says what to fix.
 The website shows the same status in its footer.
 
-The QR model weights and metadata are tracked in git. Other files under `models/qr/` and all files under `models/url/` remain git-ignored.
+The selected QR and URL model weights, metadata, and tokenizer files are tracked in git. Other files under `models/qr/` and `models/url/` remain git-ignored.

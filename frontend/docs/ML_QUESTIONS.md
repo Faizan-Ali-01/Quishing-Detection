@@ -22,14 +22,15 @@ How to save the files: [../../backend/models/README.md](../../backend/models/REA
 | Input resized to 224x224, RGB, ImageNet mean/std (`image_size`, `mean`, `std`) | |
 | Two logits, softmax (`num_outputs` 2). Use 1 if it is a single sigmoid logit | |
 
-## URL model (URLBERT-Tiny v6)
+## URL model (URLBERT-Tiny v6, PhishBD 2026 head)
 
 | Assumption (default) | Confirmed? / actual value |
 |---|---|
-| Saved with `save_pretrained` for both model and tokenizer, into `url/` | |
-| `AutoModelForSequenceClassification` with 2 labels | |
-| Max length 128 (`max_length`) | |
-| URLs were not lowercased or otherwise cleaned before training (`lowercase`) | |
+| Encoder/tokenizer and `heads/phishbd_2026` files are present under `url/` | Confirmed |
+| Local SmartHead implementation over ModernBERT, with 2 labels | Confirmed |
+| Max length 256 (`max_length`) | Confirmed |
+| Label 0 is legitimate, label 1 is phishing (`malicious_index` 1) | Confirmed |
+| URLs are not lowercased before inference (`lowercase` false) | Confirmed |
 
 ## Decisions for the team
 
