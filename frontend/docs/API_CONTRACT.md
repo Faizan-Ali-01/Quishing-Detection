@@ -55,6 +55,7 @@ Response `200`:
 - `decoded_url`: the web link decoded from the QR code (http/https, or a scheme-less host like `example.com/x`), or `null` if the QR code holds something else (Wi-Fi, mailto:, plain text) or none was found.
 - `url`: verdict of the URL model on `decoded_url`, or `null` when `decoded_url` is `null` or the URL model is not loaded.
 - The two verdicts are independent. There is no combined score.
+- The visual QR prediction does not replace decoding and checking the encoded URL.
 
 ## Errors
 

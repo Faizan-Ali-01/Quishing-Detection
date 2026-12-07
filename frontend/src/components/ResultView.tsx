@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MOCK_MODEL } from '../api'
 import type { Prediction, ScanResult, Verdict } from '../api'
-import { isMockResult, overallOf } from '../utils/scanResult'
+import { isMockResult, overallOf, resultNotice } from '../utils/scanResult'
 import { urlAnatomy } from '../utils/urlAnatomy'
 import { LatticeView } from './LatticeView'
 
@@ -97,11 +97,7 @@ export function ResultView({
               <h2 ref={heading} tabIndex={-1} className={`mt-1.5 font-display text-2xl font-extrabold leading-tight outline-none sm:text-3xl ${STYLE[overall].text}`}>
                 {headline(result, overall)}
               </h2>
-              <p className="mt-1.5 max-w-2xl text-sm text-slate-700">
-                {overall === 'malicious'
-                  ? 'Do not open this link or enter any details on it.'
-                  : 'Benign means the model found no phishing pattern. It does not prove the destination is safe.'}
-              </p>
+              <p className="mt-1.5 max-w-2xl text-sm text-slate-700">{resultNotice(result, overall)}</p>
             </div>
           </div>
           <button type="button" className="btn-primary shrink-0 self-start sm:self-center" onClick={onNewScan}>

@@ -154,6 +154,7 @@ def create_app(
 
     @app.post("/api/analyze/qr")
     def analyze_qr(request: Request, image: UploadFile = File(...)):
+        """Visual QR classification does not replace decoding and checking the encoded URL."""
         data = image.file.read(MAX_IMAGE_BYTES + 1)
         img = open_image(data)
         qr_model = need(request.app, "qr", "QR image")
