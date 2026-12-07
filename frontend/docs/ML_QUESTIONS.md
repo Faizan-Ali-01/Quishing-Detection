@@ -28,6 +28,7 @@ How to save the files: [../../backend/models/README.md](../../backend/models/REA
 |---|---|
 | Encoder/tokenizer and `heads/phishbd_2026` files are present under `url/` | Confirmed |
 | Local SmartHead implementation over ModernBERT, with 2 labels | Confirmed |
+| Runtime selected by `url.runtime` (`transformers`; legacy ONNX is optional) | Confirmed |
 | Max length 256 (`max_length`) | Confirmed |
 | Label 0 is legitimate, label 1 is phishing (`malicious_index` 1) | Confirmed |
 | URLs are not lowercased before inference (`lowercase` false) | Confirmed |

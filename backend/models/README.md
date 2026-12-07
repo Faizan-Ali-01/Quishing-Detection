@@ -84,3 +84,9 @@ Start the backend and open `http://127.0.0.1:8000/api/health`. Each model shows 
 The website shows the same status in its footer.
 
 The selected QR and URL model weights, metadata, and tokenizer files are tracked in git. Other files under `models/qr/` and `models/url/` remain git-ignored.
+
+## Legacy URLBERT ONNX package
+
+The previous ONNX export remains in `models/url/` for compatibility. To use it, set `"runtime": "onnx"`, `"max_length": 64`, and `"malicious_index": 0` in `config.json`. Keep `urlbert_model.onnx`, `model_info.json`, and the contents of `tokenizer/` together. The ONNX loader checks the configured sequence length and malicious class index against the package metadata.
+
+Do not replace the ONNX tokenizer independently of its graph; they are a matched export.

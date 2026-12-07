@@ -1,6 +1,8 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.coverage
+htmlcov/
 
 models/qr/*
 models/url/*
@@ -8,6 +10,17 @@ models/url/*
 !models/qr/model.pt
 !models/qr/model_metadata.json
 !models/url/.gitkeep
+!models/url/config.json
+!models/url/model.safetensors
+!models/url/tokenizer.json
+!models/url/tokenizer_config.json
+!models/url/model_info.json
+!models/url/urlbert_model.onnx
+!models/url/README.md
+!models/url/tokenizer/
+models/url/tokenizer/*
+!models/url/tokenizer/tokenizer.json
+!models/url/tokenizer/tokenizer_config.json
 !models/url/heads/
 models/url/heads/*
 !models/url/heads/phishbd_2026/
@@ -15,7 +28,6 @@ models/url/heads/phishbd_2026/*
 !models/url/heads/phishbd_2026/config.json
 !models/url/heads/phishbd_2026/model.safetensors
 !models/url/heads/phishbd_2026/training_meta.json
-!models/url/config.json
-!models/url/model.safetensors
-!models/url/tokenizer.json
-!models/url/tokenizer_config.json
+
+logs/
+*.log

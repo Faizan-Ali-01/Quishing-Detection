@@ -31,6 +31,7 @@ class QrModelSettings:
 @dataclass(frozen=True)
 class UrlModelSettings:
     name: str = "urlbert-tiny-v6-phishbd-2026"
+    runtime: str = "transformers"
     max_length: int = 256
     malicious_index: int = 1
     threshold: float = 0.5

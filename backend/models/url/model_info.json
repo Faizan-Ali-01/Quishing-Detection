@@ -1,0 +1,40 @@
+{
+  "model_name": "CrabInHoney/urlbert-tiny-v6",
+  "model_architecture": "ModernBERT encoder + CLS pooling + attention-mask mean pooling + concatenation + dropout + linear 2-class head",
+  "model_format": "ONNX",
+  "model_file": "urlbert_model.onnx",
+  "tokenizer_directory": "tokenizer",
+  "tokenizer_class": "TokenizersBackend",
+  "tokenizer_vocabulary_size": 8193,
+  "tokenizer_special_tokens": {
+    "unk_token": "[UNK]",
+    "sep_token": "[SEP]",
+    "pad_token": "[PAD]",
+    "cls_token": "[CLS]",
+    "mask_token": "[MASK]"
+  },
+  "max_sequence_length": 64,
+  "input_names": [
+    "input_ids",
+    "attention_mask"
+  ],
+  "output_names": [
+    "logits"
+  ],
+  "class_mapping": {
+    "0": "Phishing",
+    "1": "Legitimate"
+  },
+  "phishing_probability_index": 0,
+  "legitimate_probability_index": 1,
+  "decision_threshold": 0.5,
+  "selected_checkpoint_epoch": 1,
+  "onnx_opset": 17,
+  "verification": {
+    "onnx_checker": "passed",
+    "onnx_runtime_cpu_inference": "passed",
+    "pytorch_onnx_max_absolute_logit_difference": 1.6689300537109375e-06,
+    "absolute_tolerance": 0.001,
+    "predicted_classes_match": true
+  }
+}

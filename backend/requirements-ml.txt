@@ -5,3 +5,7 @@ torch>=2.2
 torchvision>=0.17
 transformers>=5.14.1
 safetensors>=0.4
+
+# Optional legacy URLBERT ONNX package
+onnxruntime>=1.18
+tokenizers>=0.21

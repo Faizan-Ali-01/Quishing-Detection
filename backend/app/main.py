@@ -78,7 +78,7 @@ def open_image(data: bytes) -> Image.Image:
 def load_predictors(settings: Settings) -> tuple[QrPredictor | None, UrlPredictor | None, dict[str, str]]:
     """Load each model independently so one missing model does not stop the other. Returns the reasons for any failure."""
     from .predictors.qr_model import TorchQrModel
-    from .predictors.url_model import TransformersUrlModel
+    from .predictors.url_model import OnnxUrlModel, TransformersUrlModel
 
     problems: dict[str, str] = {}
     qr = url = None
@@ -87,7 +87,12 @@ def load_predictors(settings: Settings) -> tuple[QrPredictor | None, UrlPredicto
     except ModelNotAvailable as e:
         problems["qr"] = str(e)
     try:
-        url = TransformersUrlModel(settings.url_dir, settings.url)
+        if settings.url.runtime == "transformers":
+            url = TransformersUrlModel(settings.url_dir, settings.url)
+        elif settings.url.runtime == "onnx":
+            url = OnnxUrlModel(settings.url_dir, settings.url)
+        else:
+            raise ModelNotAvailable(f"Unsupported URL model runtime: {settings.url.runtime}.")
     except ModelNotAvailable as e:
         problems["url"] = str(e)
     return qr, url, problems
