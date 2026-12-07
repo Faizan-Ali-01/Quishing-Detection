@@ -4,21 +4,30 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Keep model directories, configuration and the portable URLBERT inference package.
-# The QR model is not included in the current project archive.
 models/qr/*
-!models/qr/.gitkeep
-
-# Ignore URL training checkpoints and temporary exports, but track the deployment package.
 models/url/*
-!models/url/
-!models/url/urlbert_model.onnx
+!models/qr/.gitkeep
+!models/qr/model.pt
+!models/qr/model_metadata.json
+!models/url/.gitkeep
+!models/url/config.json
+!models/url/model.safetensors
+!models/url/tokenizer.json
+!models/url/tokenizer_config.json
 !models/url/model_info.json
+!models/url/urlbert_model.onnx
 !models/url/README.md
 !models/url/tokenizer/
 models/url/tokenizer/*
 !models/url/tokenizer/tokenizer.json
 !models/url/tokenizer/tokenizer_config.json
+!models/url/heads/
+models/url/heads/*
+!models/url/heads/phishbd_2026/
+models/url/heads/phishbd_2026/*
+!models/url/heads/phishbd_2026/config.json
+!models/url/heads/phishbd_2026/model.safetensors
+!models/url/heads/phishbd_2026/training_meta.json
 
 logs/
 *.log

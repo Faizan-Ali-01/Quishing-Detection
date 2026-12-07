@@ -89,7 +89,9 @@ def test_onnx_url_model_uses_phishing_class_zero(tmp_path, monkeypatch):
     make_package(tmp_path)
     install_fake_runtime(monkeypatch)
 
-    model = OnnxUrlModel(tmp_path, UrlModelSettings(max_length=64, malicious_index=0))
+    model = OnnxUrlModel(
+        tmp_path, UrlModelSettings(name="urlbert-tiny-v6", runtime="onnx", max_length=64, malicious_index=0)
+    )
     verdict = model.predict("https://example.test/login")
 
     assert verdict.prediction == "malicious"
@@ -102,7 +104,9 @@ def test_onnx_url_model_rejects_sequence_length_mismatch(tmp_path, monkeypatch):
     install_fake_runtime(monkeypatch)
 
     with pytest.raises(ModelNotAvailable, match="max_length mismatch"):
-        OnnxUrlModel(tmp_path, UrlModelSettings(max_length=128, malicious_index=0))
+        OnnxUrlModel(
+            tmp_path, UrlModelSettings(name="urlbert-tiny-v6", runtime="onnx", max_length=128, malicious_index=0)
+        )
 
 
 def test_onnx_url_model_rejects_class_mapping_mismatch(tmp_path, monkeypatch):
@@ -110,12 +114,37 @@ def test_onnx_url_model_rejects_class_mapping_mismatch(tmp_path, monkeypatch):
     install_fake_runtime(monkeypatch)
 
     with pytest.raises(ModelNotAvailable, match="class mapping mismatch"):
-        OnnxUrlModel(tmp_path, UrlModelSettings(max_length=64, malicious_index=1))
+        OnnxUrlModel(
+            tmp_path, UrlModelSettings(name="urlbert-tiny-v6", runtime="onnx", max_length=64, malicious_index=1)
+        )
 
 
 def test_onnx_url_model_requires_complete_package(tmp_path):
     with pytest.raises(ModelNotAvailable, match="metadata not found"):
-        OnnxUrlModel(tmp_path, UrlModelSettings(max_length=64, malicious_index=0))
+        OnnxUrlModel(
+            tmp_path, UrlModelSettings(name="urlbert-tiny-v6", runtime="onnx", max_length=64, malicious_index=0)
+        )
+
+
+def test_load_predictors_uses_configured_onnx_runtime(tmp_path, monkeypatch):
+    from app.config import Settings
+    from app.main import load_predictors
+
+    class FakeOnnxUrlModel:
+        name = "fake-onnx"
+
+        def __init__(self, directory, settings):
+            self.directory = directory
+            self.settings = settings
+
+    monkeypatch.setattr("app.predictors.url_model.OnnxUrlModel", FakeOnnxUrlModel)
+
+    _, url_model, problems = load_predictors(
+        Settings(models_dir=tmp_path, url=UrlModelSettings(runtime="onnx", max_length=64, malicious_index=0))
+    )
+
+    assert isinstance(url_model, FakeOnnxUrlModel)
+    assert "url" not in problems
 
 
 def test_real_urlbert_package_smoke():
@@ -124,7 +153,9 @@ def test_real_urlbert_package_smoke():
     pytest.importorskip("tokenizers")
     repo_root = Path(__file__).resolve().parents[1]
     package = repo_root / "models" / "url"
-    model = OnnxUrlModel(package, UrlModelSettings(max_length=64, malicious_index=0))
+    model = OnnxUrlModel(
+        package, UrlModelSettings(name="urlbert-tiny-v6", runtime="onnx", max_length=64, malicious_index=0)
+    )
     verdict = model.predict("https://example.com/account/login")
     assert verdict.prediction in ("benign", "malicious")
     assert 0.0 <= verdict.confidence <= 1.0

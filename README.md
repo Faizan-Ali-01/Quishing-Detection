@@ -4,8 +4,8 @@ A cybersecurity project exploring deep-learning-based detection of **quishing** 
 
 ## Project components
 
-- **QR-image branch:** planned MobileNetV3-Small classifier for QR images. The supplied repository currently contains the loader and API integration, but the trained QR model artifact was not included in the supplied project files.
-- **URL branch:** URLBERT-Tiny v6 classifier exported to ONNX for CPU inference. The matching tokenizer and model metadata are stored with the ONNX file under `backend/models/url/`.
+- **QR-image branch:** MobileNetV3-Small classifier with trained weights at `backend/models/qr/model.pt`.
+- **URL branch:** URLBERT-Tiny v6 with the PhishBD 2026 head, loaded locally with Transformers. The earlier ONNX deployment package is also retained under `backend/models/url/`.
 - **Backend:** FastAPI service that exposes URL and QR analysis endpoints.
 - **Frontend:** React + TypeScript + Vite application.
 
@@ -16,8 +16,8 @@ The QR and URL models are separate classifiers. When a QR image contains a web U
 ```text
 backend/                 FastAPI application, predictors, tests and model package
 frontend/                React + TypeScript user interface
-notebooks/qr/            QR model training notebooks (when added)
-notebooks/url/           URLBERT training notebook
+Notebooks/qr/            QR model training notebook
+Notebooks/url/           URLBERT training notebook
 docs/                    Project architecture and model documentation
 .github/workflows/       Automated checks
 ```
@@ -26,13 +26,13 @@ docs/                    Project architecture and model documentation
 
 | Component | Current status |
 |---|---|
-| URLBERT ONNX package | Included in `backend/models/url/` |
-| URLBERT tokenizer | Included with the ONNX package |
-| URLBERT training notebook | `notebooks/url/urlbert_training.ipynb` |
-| QR model loader | Implemented; trained weights were not present in the supplied archive |
-| Frontend/backend integration | Implemented in the project; verify locally using the setup instructions below |
+| QR image classifier | MobileNetV3-Small weights included at `backend/models/qr/model.pt` |
+| QR training notebook | `Notebooks/qr/QR_Model_MobileNetV3.ipynb` |
+| URL classifier | URLBERT-Tiny v6 PhishBD 2026 head included under `backend/models/url/` |
+| URLBERT training notebook | `Notebooks/url/urlbert_training.ipynb` |
+| Frontend/backend integration | Implemented; verify locally using the setup instructions below |
 
-The recorded URLBERT evaluation files belong to the supplied training run. They are not a guarantee of performance on unseen, current phishing campaigns. Evaluate on independent, up-to-date data before making real-world effectiveness claims.
+The visual QR prediction does not replace decoding and checking the encoded URL. QR labels come from folder names; exact-duplicate removal does not remove near-duplicates or repeated QR payloads, so reported scores may be optimistic. Evaluate both models on independent, current data before making real-world effectiveness claims. The upstream URLBERT metrics are not independent evaluations of this application.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ The recorded URLBERT evaluation files belong to the supplied training run. They 
 - npm
 - Git
 
-The backend has lightweight API dependencies and separate ML inference dependencies. The URL model uses ONNX Runtime and the matching `tokenizers` tokenizer. The QR predictor requires PyTorch and torchvision.
+The backend has lightweight API dependencies and separate ML inference dependencies. The active URL model and QR predictor require Transformers/safetensors and PyTorch/torchvision; the retained legacy URLBERT ONNX predictor also uses ONNX Runtime and `tokenizers`.
 
 ## Run the backend
 
@@ -71,19 +71,18 @@ uvicorn app.main:app --reload --port 8000
 
 Check `http://127.0.0.1:8000/api/health` for model loading status and `http://127.0.0.1:8000/api/docs` for the API documentation.
 
-The URLBERT package must remain together:
+The active URLBERT-Tiny v6 package must remain together:
 
 ```text
 backend/models/url/
-├── urlbert_model.onnx
-├── model_info.json
-├── README.md
-└── tokenizer/
-    ├── tokenizer.json
-    └── tokenizer_config.json
+├── config.json
+├── model.safetensors
+├── tokenizer.json
+├── tokenizer_config.json
+└── heads/phishbd_2026/
 ```
 
-The QR model, when available, belongs at `backend/models/qr/model.pt`. Its architecture, preprocessing, output count and malicious class index must match `backend/models/config.json`.
+The older ONNX package is retained in `backend/models/url/`. To select it, set `"runtime": "onnx"`, `"max_length": 64`, and `"malicious_index": 0` in `backend/models/config.json`. The included QR model is at `backend/models/qr/model.pt`; its architecture, preprocessing, output count and malicious class index must match the configuration.
 
 ## Run the frontend
 
@@ -117,7 +116,7 @@ Model-loader tests that require optional ML packages may be skipped when those p
 
 ## Training and data
 
-The URLBERT training workflow is documented in [`notebooks/url/urlbert_training.ipynb`](notebooks/url/urlbert_training.ipynb). It expects the source dataset to be made available at the path configured in the notebook. The original source dataset was not included in the supplied Drive archive, so a fresh clone alone is not sufficient to reproduce the complete training run.
+The QR training workflow is documented in [`Notebooks/qr/QR_Model_MobileNetV3.ipynb`](Notebooks/qr/QR_Model_MobileNetV3.ipynb). The URLBERT training workflow is documented in [`Notebooks/url/urlbert_training.ipynb`](Notebooks/url/urlbert_training.ipynb). Training datasets are not included in this repository, so a fresh clone alone is not sufficient to reproduce the complete training runs.
 
 Do not commit private, licensed, or otherwise restricted datasets. Keep raw datasets, generated tokenized tensors, and training checkpoints outside normal Git history unless their redistribution is explicitly permitted. See [docs/architecture.md](docs/architecture.md) for the current component flow.
 

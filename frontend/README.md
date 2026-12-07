@@ -22,7 +22,7 @@ For UI work without the backend, `npm run dev:mock` serves a clearly labelled de
 Built and checked: URL check, QR image upload, camera capture, loading / result / error states, live model status,
 3D lattice, footer and accessibility basics, unit tests for URL parsing and validation.
 
-Adding your trained models to `backend/models/` is all that is needed for real predictions; see [../backend/models/README.md](../backend/models/README.md).
+The QR model and URLBERT-Tiny v6 URL model are included under `backend/models/`. See [../backend/models/README.md](../backend/models/README.md) for provenance and limitations.
 
 ## Structure
 
