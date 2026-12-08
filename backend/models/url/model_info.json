@@ -28,13 +28,14 @@
   "phishing_probability_index": 0,
   "legitimate_probability_index": 1,
   "decision_threshold": 0.5,
-  "selected_checkpoint_epoch": 1,
+  "selected_checkpoint_epoch": 4,
   "onnx_opset": 17,
   "verification": {
     "onnx_checker": "passed",
     "onnx_runtime_cpu_inference": "passed",
-    "pytorch_onnx_max_absolute_logit_difference": 1.6689300537109375e-06,
+    "pytorch_onnx_max_absolute_logit_difference": 9.5367431640625e-07,
     "absolute_tolerance": 0.001,
-    "predicted_classes_match": true
+    "predicted_classes_match": true,
+    "verification_samples": 3
   }
 }
