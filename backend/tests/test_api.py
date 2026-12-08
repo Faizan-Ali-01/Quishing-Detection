@@ -28,7 +28,11 @@ class FakeUrl:
 class FakeQr:
     name = "fake-qr"
 
+    def __init__(self):
+        self.calls = 0
+
     def predict(self, image):
+        self.calls += 1
         assert isinstance(image, Image.Image)
         return Verdict("benign", 0.8, self.name)
 
@@ -117,23 +121,34 @@ def test_qr_with_non_link_text_is_not_sent_to_the_url_model():
     assert fake_url.seen == []
 
 
-def test_image_without_qr_still_gets_the_image_model_verdict():
-    with client(qr=FakeQr(), url=FakeUrl()) as c:
-        body = post_image(c, image_bytes("PNG", (200, 200))).json()
-    assert body["decoded_url"] is None and body["url"] is None
-    assert body["qr"]["model"] == "fake-qr"
+def test_image_without_qr_is_rejected_before_model_inference():
+    fake_qr = FakeQr()
+    with client(qr=fake_qr, url=FakeUrl()) as c:
+        r = post_image(c, image_bytes("PNG", (200, 200)))
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "QR_NOT_FOUND"
+    assert fake_qr.calls == 0
+
+
+def test_image_without_qr_is_rejected_even_when_qr_model_is_unavailable():
+    with client(url=FakeUrl()) as c:
+        r = post_image(c, image_bytes("PNG"))
+    assert r.status_code == 422 and r.json()["error"]["code"] == "QR_NOT_FOUND"
 
 
 def test_qr_503_when_image_model_not_loaded():
     with client(url=FakeUrl()) as c:
-        r = post_image(c, image_bytes("PNG"))
+        r = post_image(c, qr_png("https://example.com"))
     assert r.status_code == 503 and r.json()["error"]["code"] == "MODEL_UNAVAILABLE"
 
 
 @pytest.mark.parametrize("fmt,mime", [("JPEG", "image/jpeg"), ("WEBP", "image/webp")])
 def test_qr_accepts_jpeg_and_webp(fmt, mime):
+    out = io.BytesIO()
+    Image.open(io.BytesIO(qr_png("https://example.com"))).convert("RGB").save(out, format=fmt)
     with client(qr=FakeQr(), url=FakeUrl()) as c:
-        assert post_image(c, image_bytes(fmt), "x", mime).status_code == 200
+        r = post_image(c, out.getvalue(), "x", mime)
+    assert r.status_code == 200, r.text
 
 
 def test_qr_checks_content_not_the_declared_type():
