@@ -34,3 +34,22 @@ def decode_qr_text(image: Image.Image) -> str | None:
         big = cv2.resize(bgr, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
         text, _, _ = detector.detectAndDecode(big)
     return text or None
+
+
+def has_qr_code(image: Image.Image) -> bool:
+    """Return True when QR geometry is detected, even if its payload cannot be decoded."""
+    rgb = np.asarray(image.convert("RGB"))
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    detector = cv2.QRCodeDetector()
+
+    # Detection is separate from decoding: damaged or unsupported payloads still
+    # go through the visual QR classifier.
+    enlarged = cv2.resize(bgr, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    for candidate in (bgr, enlarged):
+        try:
+            detected, points = detector.detect(candidate)
+        except cv2.error:
+            continue
+        if detected and points is not None:
+            return True
+    return False
