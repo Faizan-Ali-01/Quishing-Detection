@@ -5,7 +5,7 @@ A cybersecurity project exploring deep-learning-based detection of **quishing** 
 ## Project components
 
 - **QR-image branch:** MobileNetV3-Small classifier with trained weights at `backend/models/qr/model.pt`.
-- **URL branch:** URLBERT-Tiny v6 with the PhishBD 2026 head, loaded locally with Transformers. The earlier ONNX deployment package is also retained under `backend/models/url/`.
+- **URL branch:** the project's custom-trained URLBERT-Tiny v6 ONNX classifier, loaded locally with ONNX Runtime and its matching tokenizer.
 - **Backend:** FastAPI service that exposes URL and QR analysis endpoints.
 - **Frontend:** React + TypeScript + Vite application.
 
@@ -28,7 +28,7 @@ docs/                    Project architecture and model documentation
 |---|---|
 | QR image classifier | MobileNetV3-Small weights included at `backend/models/qr/model.pt` |
 | QR training notebook | `Notebooks/qr/QR_Model_MobileNetV3.ipynb` |
-| URL classifier | URLBERT-Tiny v6 PhishBD 2026 head included under `backend/models/url/` |
+| URL classifier | Custom-trained URLBERT-Tiny v6 ONNX model configured as the active URL model |
 | URLBERT training notebook | `Notebooks/url/urlbert_training.ipynb` |
 | Frontend/backend integration | Implemented; verify locally using the setup instructions below |
 
@@ -41,7 +41,7 @@ The visual QR prediction does not replace decoding and checking the encoded URL.
 - npm
 - Git
 
-The backend has lightweight API dependencies and separate ML inference dependencies. The active URL model and QR predictor require Transformers/safetensors and PyTorch/torchvision; the retained legacy URLBERT ONNX predictor also uses ONNX Runtime and `tokenizers`.
+The backend has lightweight API dependencies and separate ML inference dependencies. The QR predictor uses PyTorch/torchvision; the active URLBERT ONNX predictor uses ONNX Runtime and `tokenizers`.
 
 ## Run the backend
 
@@ -71,18 +71,18 @@ uvicorn app.main:app --reload --port 8000
 
 Check `http://127.0.0.1:8000/api/health` for model loading status and `http://127.0.0.1:8000/api/docs` for the API documentation.
 
-The active URLBERT-Tiny v6 package must remain together:
+The active URLBERT-Tiny v6 ONNX package must remain together:
 
 ```text
 backend/models/url/
-├── config.json
-├── model.safetensors
-├── tokenizer.json
-├── tokenizer_config.json
-└── heads/phishbd_2026/
+├── urlbert_model.onnx
+├── model_info.json
+└── tokenizer/
+    ├── tokenizer.json
+    └── tokenizer_config.json
 ```
 
-The older ONNX package is retained in `backend/models/url/`. To select it, set `"runtime": "onnx"`, `"max_length": 64`, and `"malicious_index": 0` in `backend/models/config.json`. The included QR model is at `backend/models/qr/model.pt`; its architecture, preprocessing, output count and malicious class index must match the configuration.
+The URL model is configured as `runtime: onnx`, `max_length: 64`, and `malicious_index: 0` in `backend/models/config.json`. The QR endpoint rejects images without detected QR geometry before running the visual classifier. A detected QR whose payload cannot be decoded can still be classified visually. The included QR model is at `backend/models/qr/model.pt`; its architecture, preprocessing, output count and malicious class index must match the configuration.
 
 ## Run the frontend
 

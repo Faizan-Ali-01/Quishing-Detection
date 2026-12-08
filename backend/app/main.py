@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from .config import MAX_IMAGE_BYTES, MAX_IMAGE_PIXELS, MAX_URL_LENGTH, Settings, load_settings
 from .predictors import ModelNotAvailable, QrPredictor, UrlPredictor, Verdict
-from .qr_decode import as_web_link, decode_qr_text
+from .qr_decode import as_web_link, decode_qr_text, has_qr_code
 
 log = logging.getLogger("quishing")
 
@@ -162,6 +162,8 @@ def create_app(
         """Visual QR classification does not replace decoding and checking the encoded URL."""
         data = image.file.read(MAX_IMAGE_BYTES + 1)
         img = open_image(data)
+        if not has_qr_code(img):
+            raise ApiError(422, "QR_NOT_FOUND", "No QR code was detected in this image.")
         qr_model = need(request.app, "qr", "QR image")
         qr_verdict = qr_model.predict(img)
 

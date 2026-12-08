@@ -15,11 +15,11 @@ pip install -r requirements-dev.txt
 pip install -r requirements-ml.txt
 ```
 
-`requirements-ml.txt` installs PyTorch/torchvision and Transformers/safetensors for the QR and active URL predictors. It also includes ONNX Runtime/tokenizers for the retained legacy URLBERT ONNX predictor. On CPU-only Windows/Linux machines, use the official PyTorch CPU installation instructions if the default PyTorch wheel is unsuitable.
+`requirements-ml.txt` installs PyTorch/torchvision for the QR predictor and ONNX Runtime/tokenizers for the active URLBERT ONNX predictor. Transformers/safetensors remain available for the optional Transformers runtime. On CPU-only Windows/Linux machines, use the official PyTorch CPU installation instructions if the default PyTorch wheel is unsuitable.
 
 ## Model files
 
-Follow [models/README.md](models/README.md). The QR MobileNetV3-Small weights and the URLBERT-Tiny v6 encoder, tokenizer, and PhishBD 2026 head are included in `models/`. The legacy ONNX package is retained under `models/url/`; select its runtime in `models/config.json` if needed.
+Follow [models/README.md](models/README.md). The QR MobileNetV3-Small weights are included in `models/qr/`. The active URL classifier is the project's custom URLBERT-Tiny v6 ONNX graph and matching tokenizer under `models/url/`. Its runtime, 64-token sequence length, and phishing class index are selected in `models/config.json`.
 
 ## Run
 
@@ -38,7 +38,7 @@ See [../frontend/docs/API_CONTRACT.md](../frontend/docs/API_CONTRACT.md).
 
 - `GET /api/health`: reports whether each model loaded.
 - `POST /api/analyze/url`: accepts a URL string and analyzes its text.
-- `POST /api/analyze/qr`: accepts a QR image, attempts to decode it, and runs the QR-image predictor. If the decoded content is a web URL, it also runs the configured URL model on that URL string.
+- `POST /api/analyze/qr`: accepts an image, first rejects it with `422 QR_NOT_FOUND` if no QR geometry is detected, then runs the QR-image predictor and attempts to decode it. If the decoded content is a web URL, it also runs the configured URL model on that URL string.
 
 ## Tests
 
@@ -50,4 +50,4 @@ API tests use stand-in predictors to verify validation and response contracts. L
 
 ## Configuration
 
-`models/config.json` contains model-specific settings, including the URL model runtime (`transformers` or `onnx`). When using the legacy ONNX package, set `max_length` to 64 and `malicious_index` to 0 as well. `QD_MODELS_DIR` can point to another directory containing `config.json`, `qr/`, and `url/`. `QD_CORS_ORIGINS` accepts a comma-separated list of allowed browser origins; the local Vite proxy normally avoids needing a separate CORS setting during development.
+`models/config.json` contains model-specific settings, including the URL model runtime (`transformers` or `onnx`). The active ONNX package requires `runtime: onnx`, `max_length: 64`, and `malicious_index: 0`. `QD_MODELS_DIR` can point to another directory containing `config.json`, `qr/`, and `url/`. `QD_CORS_ORIGINS` accepts a comma-separated list of allowed browser origins; the local Vite proxy normally avoids needing a separate CORS setting during development.

@@ -8,7 +8,7 @@ models/
   qr/
     model.pt      the QR image model (MobileNetV3-Small)
   url/
-    config.json, model.safetensors, tokenizer files, heads/phishbd_2026/   URLBERT-Tiny v6
+    urlbert_model.onnx, model_info.json, tokenizer/   active URLBERT-Tiny v6 ONNX package
 ```
 
 ## QR image model: `qr/model.pt`
@@ -59,24 +59,30 @@ Verify the included model from `backend/` after installing the development and M
 .venv\Scripts\python scripts\verify_qr_model.py
 ```
 
-## URL model: URLBERT-Tiny v6
+## URL model: custom URLBERT-Tiny v6 ONNX
 
-The included URL classifier uses the `phishbd_2026` head from
-[CrabInHoney/urlbert-tiny-v6](https://huggingface.co/CrabInHoney/urlbert-tiny-v6), pinned to revision
-`020744435b3be870dabb2bba0b41237bea69b84b` (Apache-2.0). The upstream model card reports 97.27% accuracy for
-this head on its dataset and ranks the v6 encoder first in its site-aware benchmark (AUROC 0.9928, F1 0.9302).
-These are upstream-reported metrics, not independent evaluation of this application.
+The active URL classifier is the ONNX model trained for this project. Its package is stored in `models/url/`:
 
-The head labels are `0 = legitimate` and `1 = phishing`; `malicious_index` must therefore be `1`. The model uses up
-to 256 tokens and does not lowercase URL text. The backend loads the local encoder and tokenizer with
-`local_files_only=True`, and loads the head's safetensors into a local implementation; it does not execute
-Hugging Face `trust_remote_code` code or download files at runtime.
+- `urlbert_model.onnx` — trained two-class classifier.
+- `model_info.json` — architecture, input/output names, class mapping, sequence length, threshold and export verification.
+- `tokenizer/tokenizer.json` and `tokenizer/tokenizer_config.json` — matching tokenizer files.
 
-The encoder config's BOS/EOS token IDs are aligned locally to the tokenizer's CLS/SEP IDs (`1` and `2`); the
-upstream config's original IDs were outside its 8,193-token vocabulary.
+The active settings in `models/config.json -> url` are:
 
-The reported scores depend on the upstream datasets and do not guarantee current real-world detection. Re-evaluate
-on independent, current URLs before making effectiveness claims.
+| key | value | meaning |
+|---|---|---|
+| `name` | `urlbert-tiny-v6-faizan-onnx` | model identifier returned by the API |
+| `runtime` | `onnx` | use ONNX Runtime rather than Transformers |
+| `max_length` | `64` | maximum token sequence length |
+| `malicious_index` | `0` | class 0 is Phishing |
+| `threshold` | `0.5` | threshold for a malicious verdict |
+| `lowercase` | `false` | do not apply extra lowercasing before the tokenizer |
+
+Class mapping: `0 = Phishing`, `1 = Legitimate`. The ONNX graph expects `input_ids` and `attention_mask` and returns `logits`. The backend uses ONNX Runtime and the `tokenizers` package; it does not need the training-time PyTorch checkpoint or Transformers for URL inference.
+
+The supplied `model_info.json` records successful ONNX checker and CPU inference verification, with a maximum absolute logit difference of approximately `9.54e-07` against the source model on three verification samples. This checks export consistency, not independent model accuracy. Evaluate on an independent, current dataset before making effectiveness claims.
+
+Do not replace the tokenizer independently of the ONNX graph. They must come from the same export. Submitted URLs are treated as text and are never fetched by the backend.
 
 ## Check that it worked
 

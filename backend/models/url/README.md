@@ -1,21 +1,28 @@
-# Legacy URLBERT portable ONNX model
+# URLBERT-Tiny v6 — Custom ONNX Model
 
-This directory contains the earlier exported URLBERT-Tiny v6 ONNX classifier. The active URL model is the Transformers-based PhishBD 2026 head in the parent directory. To use this legacy ONNX package, set `runtime` to `onnx`, `max_length` to `64`, and `malicious_index` to `0` in `../config.json`. Keep the ONNX graph, metadata, and tokenizer files together.
+This is the project's active URL classifier. The ONNX graph and tokenizer were exported from the URLBERT model trained for this project.
 
 ## Package contents
 
-- `urlbert_model.onnx` — two-class URL classifier.
-- `model_info.json` — architecture, input/output names, class mapping, sequence length, threshold, and export verification metadata.
-- `tokenizer/` — the tokenizer JSON and its configuration from the same training/export run.
+- `urlbert_model.onnx` — trained two-class URL classifier.
+- `model_info.json` — architecture, inputs/outputs, class mapping, sequence length, threshold, checkpoint and export-verification metadata.
+- `tokenizer/tokenizer.json` and `tokenizer/tokenizer_config.json` — matching tokenizer files from the same export.
 
-## Inference details
+## Runtime and configuration
 
-The backend's optional ONNX runtime loads the graph with ONNX Runtime and the tokenizer with the `tokenizers` package. It does not require the training-time PyTorch checkpoint. Install the backend inference dependencies from `backend/requirements-ml.txt`.
+The active configuration is in `backend/models/config.json`:
 
-The model expects `input_ids` and `attention_mask`, padded/truncated to 64 tokens. Its output is two logits: class `0` is **Phishing** and class `1` is **Legitimate**. The phishing probability is the softmax probability at index `0`; the current decision threshold is `0.5`.
+- Runtime: `onnx`
+- Maximum sequence length: `64`
+- Malicious class index: `0`
+- Class 0: **Phishing**
+- Class 1: **Legitimate**
+- Decision threshold: `0.5`
 
-The tokenizer contains its own configured normalization. Do not independently lowercase, normalize, replace, or otherwise preprocess URLs before tokenization unless the model is retrained and re-exported with that same behavior.
+The backend loads the graph with ONNX Runtime and the tokenizer with the `tokenizers` package. It does not need the training-time PyTorch checkpoint or Transformers for URL inference. Install the project's ML requirements with `pip install -r requirements-ml.txt`.
 
-## Important
+Do not independently replace or modify the tokenizer: it is a matched pair with the ONNX graph. The backend does not fetch submitted URLs; it only analyzes their text.
 
-Do not replace `tokenizer/tokenizer.json` with a tokenizer from another checkpoint. The ONNX model and tokenizer are a matched pair. See `../README.md` for the backend's model-storage and configuration instructions.
+## Export verification
+
+The supplied `model_info.json` records a successful ONNX checker run and CPU inference comparison against the PyTorch export: maximum absolute logit difference approximately `9.54e-07`, with matching predicted classes on three verification samples. This validates export consistency on those samples; it is not an independent accuracy evaluation.
