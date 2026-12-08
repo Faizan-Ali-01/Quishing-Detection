@@ -26,6 +26,7 @@ class QrModelSettings:
     num_outputs: int = 2
     malicious_index: int = 1
     threshold: float = 0.5
+    preprocessing: str = "raw"  # legacy/raw/rectified; rectify only after validation
 
 
 @dataclass(frozen=True)
